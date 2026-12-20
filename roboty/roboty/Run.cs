@@ -3,6 +3,7 @@ public class Run
     public void RunExample()
     {
         SprawdzPrzypadkiBrzegowe();
+        UruchomSymulacje();
     }
 
     private void Sprawdz(string opis, bool warunek)
@@ -56,5 +57,68 @@ public class Run
         Sprawdz("skanowanie zużyło 15 energii", poszukiwawczy.Energia == 5 && poszukiwawczy.LiczbaAkcji == 1);
         poszukiwawczy.WykonajAkcje();
         Sprawdz("bez energii skanowanie nie zmienia stanu", poszukiwawczy.Energia == 5 && poszukiwawczy.LiczbaAkcji == 1);
+    }
+
+    private void UruchomSymulacje()
+    {
+        Console.WriteLine();
+        Console.WriteLine("--- Symulacja ---");
+
+        Robot patrol = new Robot("Patrol", 30);
+        RobotGasniczy strazak = new RobotGasniczy("Strazak", 50, 20);
+        RobotPoszukiwawczy szukacz = new RobotPoszukiwawczy("Szukacz", 40, 100);
+
+        Robot[] zespol =
+        {
+            patrol,
+            strazak,
+            szukacz
+        };
+
+        Console.WriteLine("Stan początkowy:");
+        WyswietlZespol(zespol);
+
+        Console.WriteLine();
+        Console.WriteLine("Runda 1:");
+        WykonajRunde(zespol);
+        WyswietlZespol(zespol);
+        Sprawdz("runda 1: Patrol ma energię 20 i 1 akcję", patrol.Energia == 20 && patrol.LiczbaAkcji == 1);
+        Sprawdz("runda 1: Strazak ma energię 30, wodę 10 i 1 akcję",
+            strazak.Energia == 30 && strazak.ZapasWody == 10 && strazak.LiczbaAkcji == 1);
+        Sprawdz("runda 1: Szukacz ma energię 25 i 1 akcję", szukacz.Energia == 25 && szukacz.LiczbaAkcji == 1);
+
+        Console.WriteLine();
+        Console.WriteLine("Runda 2:");
+        WykonajRunde(zespol);
+        WyswietlZespol(zespol);
+        Sprawdz("runda 2: Patrol ma energię 10 i 2 akcje", patrol.Energia == 10 && patrol.LiczbaAkcji == 2);
+        Sprawdz("runda 2: Strazak ma energię 10, wodę 0 i 2 akcje",
+            strazak.Energia == 10 && strazak.ZapasWody == 0 && strazak.LiczbaAkcji == 2);
+        Sprawdz("runda 2: Szukacz ma energię 10 i 2 akcje", szukacz.Energia == 10 && szukacz.LiczbaAkcji == 2);
+
+        Console.WriteLine();
+        Console.WriteLine("Runda 3:");
+        WykonajRunde(zespol);
+        WyswietlZespol(zespol);
+        Sprawdz("runda 3: Patrol ma energię 0 i 3 akcje", patrol.Energia == 0 && patrol.LiczbaAkcji == 3);
+        Sprawdz("runda 3: Strazak bez zmian (brak wody)",
+            strazak.Energia == 10 && strazak.ZapasWody == 0 && strazak.LiczbaAkcji == 2);
+        Sprawdz("runda 3: Szukacz bez zmian (brak energii)", szukacz.Energia == 10 && szukacz.LiczbaAkcji == 2);
+    }
+
+    private void WykonajRunde(Robot[] zespol)
+    {
+        foreach (Robot robot in zespol)
+        {
+            robot.WykonajAkcje();
+        }
+    }
+
+    private void WyswietlZespol(Robot[] zespol)
+    {
+        foreach (Robot robot in zespol)
+        {
+            robot.WyswietlStan();
+        }
     }
 }
