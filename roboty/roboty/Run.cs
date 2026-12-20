@@ -266,6 +266,23 @@ public class Run
         WykonajRunde(zespol);
         WyswietlZespol(zespol);
         Sprawdz("runda 4: Rezerwa ma energię 0 i 1 akcję", rezerwa.Energia == 0 && rezerwa.LiczbaAkcji == 1);
+
+        // Stacja serwisowa uzupełnia wodę
+        ZbiornikWody zbiornik = new ZbiornikWody(20);
+
+        List<IUzupelnialnyWoda> stacja = new List<IUzupelnialnyWoda>();
+        stacja.Add(strazak);
+        stacja.Add(zbiornik);
+
+        Console.WriteLine();
+        Console.WriteLine("Stacja serwisowa uzupełnia po 5 l wody:");
+        foreach (IUzupelnialnyWoda element in stacja)
+        {
+            element.UzupelnijWode(5);
+        }
+
+        Console.WriteLine($"Strazak: {strazak.ZapasWody} l");
+        Console.WriteLine($"Zbiornik: {zbiornik.ZapasWody} l");
     }
 
     private void WykonajRunde(List<Robot> zespol)
