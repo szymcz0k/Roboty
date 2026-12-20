@@ -130,6 +130,17 @@ public class Run
         }
         Sprawdz("ładowność 0 jest odrzucana", wyjatek);
 
+        wyjatek = false;
+        try
+        {
+            new ZbiornikWody(-1);
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            wyjatek = true;
+        }
+        Sprawdz("ujemny zapas wody w zbiorniku jest odrzucany", wyjatek);
+
         Console.WriteLine();
     }
 
@@ -283,6 +294,62 @@ public class Run
 
         Console.WriteLine($"Strazak: {strazak.ZapasWody} l");
         Console.WriteLine($"Zbiornik: {zbiornik.ZapasWody} l");
+        Sprawdz("Strazak ma 5 l wody", strazak.ZapasWody == 5);
+        Sprawdz("zbiornik ma 25 l wody", zbiornik.ZapasWody == 25);
+
+        // Błędna liczba litrów nie zmienia zapasu
+        bool wyjatek;
+
+        wyjatek = false;
+        try
+        {
+            strazak.UzupelnijWode(0);
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            wyjatek = true;
+        }
+        Sprawdz("Strazak: uzupełnienie o 0 l jest odrzucane", wyjatek);
+        Sprawdz("Strazak: zapas po próbie 0 l bez zmian", strazak.ZapasWody == 5);
+
+        wyjatek = false;
+        try
+        {
+            strazak.UzupelnijWode(21);
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            wyjatek = true;
+        }
+        Sprawdz("Strazak: uzupełnienie o 21 l jest odrzucane", wyjatek);
+        Sprawdz("Strazak: zapas po próbie 21 l bez zmian", strazak.ZapasWody == 5);
+
+        wyjatek = false;
+        try
+        {
+            zbiornik.UzupelnijWode(0);
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            wyjatek = true;
+        }
+        Sprawdz("zbiornik: uzupełnienie o 0 l jest odrzucane", wyjatek);
+        Sprawdz("zbiornik: zapas po próbie 0 l bez zmian", zbiornik.ZapasWody == 25);
+
+        wyjatek = false;
+        try
+        {
+            zbiornik.UzupelnijWode(21);
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            wyjatek = true;
+        }
+        Sprawdz("zbiornik: uzupełnienie o 21 l jest odrzucane", wyjatek);
+        Sprawdz("zbiornik: zapas po próbie 21 l bez zmian", zbiornik.ZapasWody == 25);
+
+        // Błąd kompilacji - RobotPatrolowy nie implementuje IUzupelnialnyWoda:
+        // stacja.Add(new RobotPatrolowy("Patrol", 30));
     }
 
     private void WykonajRunde(List<Robot> zespol)
