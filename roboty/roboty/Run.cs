@@ -28,7 +28,7 @@ public class Run
         wyjatek = false;
         try
         {
-            new Robot(null!, 50);
+            new RobotPatrolowy(null!, 50);
         }
         catch (ArgumentException)
         {
@@ -39,7 +39,7 @@ public class Run
         wyjatek = false;
         try
         {
-            new Robot("  A  ", 50);
+            new RobotPatrolowy("  A  ", 50);
         }
         catch (ArgumentException)
         {
@@ -50,7 +50,7 @@ public class Run
         wyjatek = false;
         try
         {
-            new Robot("Test", -1);
+            new RobotPatrolowy("Test", -1);
         }
         catch (ArgumentOutOfRangeException)
         {
@@ -61,7 +61,7 @@ public class Run
         wyjatek = false;
         try
         {
-            new Robot("Test", 101);
+            new RobotPatrolowy("Test", 101);
         }
         catch (ArgumentOutOfRangeException)
         {
@@ -69,10 +69,10 @@ public class Run
         }
         Sprawdz("energia początkowa 101 jest odrzucana", wyjatek);
 
-        Robot robot = new Robot("  Test  ", 50);
+        Robot robot = new RobotPatrolowy("  Test  ", 50);
         Sprawdz("spacje z nazwy są usuwane", robot.Nazwa == "Test");
-        Sprawdz("energia początkowa 0 jest poprawna", new Robot("Test", 0).Energia == 0);
-        Sprawdz("energia początkowa 100 jest poprawna", new Robot("Test", 100).Energia == 100);
+        Sprawdz("energia początkowa 0 jest poprawna", new RobotPatrolowy("Test", 0).Energia == 0);
+        Sprawdz("energia początkowa 100 jest poprawna", new RobotPatrolowy("Test", 100).Energia == 100);
 
         wyjatek = false;
         try
@@ -138,8 +138,8 @@ public class Run
         Console.WriteLine("--- Przypadki brzegowe ---");
 
         // Doładowanie jednego robota nie zmienia drugiego
-        Robot pierwszy = new Robot("Pierwszy", 50);
-        Robot drugi = new Robot("Drugi", 50);
+        Robot pierwszy = new RobotPatrolowy("Pierwszy", 50);
+        Robot drugi = new RobotPatrolowy("Drugi", 50);
         pierwszy.Doladuj(20);
         pierwszy.WyswietlStan();
         drugi.WyswietlStan();
@@ -147,7 +147,7 @@ public class Run
         Sprawdz("energia drugiego robota się nie zmieniła", drugi.Energia == 50);
 
         // Robot ma energię tylko na jedną akcję
-        Robot slaby = new Robot("Slaby", 10);
+        Robot slaby = new RobotPatrolowy("Slaby", 10);
         slaby.WykonajAkcje();
         Sprawdz("robot z energią 10 wykonał akcję", slaby.Energia == 0 && slaby.LiczbaAkcji == 1);
         slaby.WykonajAkcje();
@@ -197,9 +197,12 @@ public class Run
             dokladnySkaner.Energia == 0 && dokladnySkaner.LiczbaAkcji == 1);
 
         // Energia nie przekracza 100
-        Robot pelny = new Robot("Pelny", 90);
+        Robot pelny = new RobotPatrolowy("Pelny", 90);
         pelny.Doladuj(20);
         Sprawdz("doładowanie 90 + 20 daje 100", pelny.Energia == 100);
+
+        // Błąd kompilacji - klasa Robot jest abstrakcyjna:
+        // Robot zwykly = new Robot("Zwykly", 50);
 
         // Błąd kompilacji - energię może zmienić tylko klasa Robot:
         // pelny.Energia = 50;
@@ -210,7 +213,7 @@ public class Run
         Console.WriteLine();
         Console.WriteLine("--- Symulacja ---");
 
-        Robot patrol = new Robot("Patrol", 30);
+        Robot patrol = new RobotPatrolowy("Patrol", 30);
         RobotGasniczy strazak = new RobotGasniczy("Strazak", 50, 20);
         RobotPoszukiwawczy szukacz = new RobotPoszukiwawczy("Szukacz", 40, 100);
         RobotTransportowy transporter = new RobotTransportowy("Transporter", 60, 200);

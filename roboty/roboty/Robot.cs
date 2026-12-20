@@ -1,10 +1,10 @@
-public class Robot
+public abstract class Robot
 {
     public string Nazwa { get; }
     public int Energia { get; private set; }
     public int LiczbaAkcji { get; private set; }
 
-    public Robot(string nazwa, int energiaPoczatkowa)
+    protected Robot(string nazwa, int energiaPoczatkowa)
     {
         if (nazwa == null || nazwa.Trim().Length < 2)
         {
@@ -60,17 +60,7 @@ public class Robot
         return false;
     }
 
-    public virtual void WykonajAkcje()
-    {
-        if (SprobujWykonacAkcje(10))
-        {
-            Console.WriteLine($"{Nazwa}: wykonuję kontrolę terenu.");
-        }
-        else
-        {
-            Console.WriteLine($"{Nazwa}: brak energii na kontrolę terenu.");
-        }
-    }
+    public abstract void WykonajAkcje();
 
     public virtual void WyswietlStan()
     {
