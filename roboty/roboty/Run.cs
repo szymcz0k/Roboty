@@ -40,5 +40,13 @@ public class Run
 
         // Błąd kompilacji - metoda jest protected:
         // slaby.SprobujWykonacAkcje(10);
+
+        // Udana akcja gaśnicza zużywa energię i wodę
+        RobotGasniczy gasniczy = new RobotGasniczy("Gasniczy", 50, 20);
+        gasniczy.WykonajAkcje();
+        gasniczy.WyswietlStan();
+        Sprawdz("gaszenie zużyło 20 energii", gasniczy.Energia == 30);
+        Sprawdz("gaszenie zużyło 10 litrów wody", gasniczy.ZapasWody == 10);
+        Sprawdz("gaszenie zwiększyło licznik akcji", gasniczy.LiczbaAkcji == 1);
     }
 }
