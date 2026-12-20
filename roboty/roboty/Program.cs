@@ -1,3 +1,5 @@
+using System.Text.Json;
+
 // Dzięki temu w konsoli widać polskie znaki
 Console.OutputEncoding = System.Text.Encoding.UTF8;
 
@@ -17,40 +19,55 @@ zespol.Add(new RobotPoszukiwawczy("Szukacz", 40, 100));
 IMagazynRaportow magazyn = new MagazynRaportowJson(sciezka);
 CentrumSterowania centrum = new CentrumSterowania(zespol, magazyn);
 
-List<RaportRundy> historia = magazyn.WczytajWszystkie();
-
-int pierwszaRunda = 1;
-int liczbaRund = 3;
-
-if (historia.Count == 0)
+try
 {
-    Console.WriteLine("Historia raportów jest pusta.");
-}
-else
-{
-    Console.WriteLine("Historia raportów:");
-    foreach (RaportRundy raport in historia)
+    List<RaportRundy> historia = magazyn.WczytajWszystkie();
+
+    int pierwszaRunda = 1;
+    int liczbaRund = 3;
+
+    if (historia.Count == 0)
     {
-        WyswietlRaport(raport);
-
-        // Szukamy największego numeru i dodajemy 1
-        if (raport.NumerRundy >= pierwszaRunda)
+        Console.WriteLine("Historia raportów jest pusta.");
+    }
+    else
+    {
+        Console.WriteLine("Historia raportów:");
+        foreach (RaportRundy raport in historia)
         {
-            pierwszaRunda = raport.NumerRundy + 1;
+            WyswietlRaport(raport);
+
+            // Szukamy największego numeru i dodajemy 1
+            if (raport.NumerRundy >= pierwszaRunda)
+            {
+                pierwszaRunda = raport.NumerRundy + 1;
+            }
         }
+
+        // Przy kolejnym uruchomieniu wykonujemy jedną rundę
+        liczbaRund = 1;
     }
 
-    // Przy kolejnym uruchomieniu wykonujemy jedną rundę
-    liczbaRund = 1;
+    for (int i = 0; i < liczbaRund; i++)
+    {
+        int numer = pierwszaRunda + i;
+        Console.WriteLine();
+        Console.WriteLine($"Runda {numer}:");
+        RaportRundy nowyRaport = centrum.WykonajRunde(numer);
+        WyswietlRaport(nowyRaport);
+    }
 }
-
-for (int i = 0; i < liczbaRund; i++)
+catch (JsonException)
 {
-    int numer = pierwszaRunda + i;
-    Console.WriteLine();
-    Console.WriteLine($"Runda {numer}:");
-    RaportRundy nowyRaport = centrum.WykonajRunde(numer);
-    WyswietlRaport(nowyRaport);
+    Console.WriteLine($"Plik {sciezka} zawiera niepoprawny JSON. Program kończy działanie.");
+}
+catch (IOException)
+{
+    Console.WriteLine($"Błąd odczytu lub zapisu pliku: {Path.GetFullPath(sciezka)}");
+}
+catch (UnauthorizedAccessException)
+{
+    Console.WriteLine($"Brak dostępu do pliku: {Path.GetFullPath(sciezka)}");
 }
 
 void WyswietlRaport(RaportRundy raport)
