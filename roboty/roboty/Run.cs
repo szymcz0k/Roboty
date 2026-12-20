@@ -2,6 +2,7 @@ public class Run
 {
     public void RunExample()
     {
+        SprawdzWalidacje();
         SprawdzPrzypadkiBrzegowe();
         UruchomSymulacje();
     }
@@ -16,6 +17,109 @@ public class Run
         {
             Console.WriteLine($"BŁĄD: {opis}");
         }
+    }
+
+    private void SprawdzWalidacje()
+    {
+        Console.WriteLine("--- Walidacja ---");
+
+        bool wyjatek;
+
+        wyjatek = false;
+        try
+        {
+            new Robot(null!, 50);
+        }
+        catch (ArgumentException)
+        {
+            wyjatek = true;
+        }
+        Sprawdz("nazwa null jest odrzucana", wyjatek);
+
+        wyjatek = false;
+        try
+        {
+            new Robot("  A  ", 50);
+        }
+        catch (ArgumentException)
+        {
+            wyjatek = true;
+        }
+        Sprawdz("nazwa z jednym znakiem jest odrzucana", wyjatek);
+
+        wyjatek = false;
+        try
+        {
+            new Robot("Test", -1);
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            wyjatek = true;
+        }
+        Sprawdz("energia początkowa -1 jest odrzucana", wyjatek);
+
+        wyjatek = false;
+        try
+        {
+            new Robot("Test", 101);
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            wyjatek = true;
+        }
+        Sprawdz("energia początkowa 101 jest odrzucana", wyjatek);
+
+        Robot robot = new Robot("  Test  ", 50);
+        Sprawdz("spacje z nazwy są usuwane", robot.Nazwa == "Test");
+        Sprawdz("energia początkowa 0 jest poprawna", new Robot("Test", 0).Energia == 0);
+        Sprawdz("energia początkowa 100 jest poprawna", new Robot("Test", 100).Energia == 100);
+
+        wyjatek = false;
+        try
+        {
+            robot.Doladuj(0);
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            wyjatek = true;
+        }
+        Sprawdz("doładowanie o 0 jest odrzucane", wyjatek);
+
+        wyjatek = false;
+        try
+        {
+            robot.Doladuj(101);
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            wyjatek = true;
+        }
+        Sprawdz("doładowanie o 101 jest odrzucane", wyjatek);
+        Sprawdz("błędne doładowanie nie zmienia energii", robot.Energia == 50);
+
+        wyjatek = false;
+        try
+        {
+            new RobotGasniczy("Test", 50, -1);
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            wyjatek = true;
+        }
+        Sprawdz("ujemny zapas wody jest odrzucany", wyjatek);
+
+        wyjatek = false;
+        try
+        {
+            new RobotPoszukiwawczy("Test", 50, 0);
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            wyjatek = true;
+        }
+        Sprawdz("zasięg skanera 0 jest odrzucany", wyjatek);
+
+        Console.WriteLine();
     }
 
     private void SprawdzPrzypadkiBrzegowe()
@@ -57,6 +161,37 @@ public class Run
         Sprawdz("skanowanie zużyło 15 energii", poszukiwawczy.Energia == 5 && poszukiwawczy.LiczbaAkcji == 1);
         poszukiwawczy.WykonajAkcje();
         Sprawdz("bez energii skanowanie nie zmienia stanu", poszukiwawczy.Energia == 5 && poszukiwawczy.LiczbaAkcji == 1);
+
+        // Jest woda, ale za mało energii
+        RobotGasniczy bezEnergii = new RobotGasniczy("BezEnergii", 19, 20);
+        bezEnergii.WykonajAkcje();
+        Sprawdz("brak energii: robot nie zużył wody", bezEnergii.ZapasWody == 20);
+        Sprawdz("brak energii: energia i licznik bez zmian", bezEnergii.Energia == 19 && bezEnergii.LiczbaAkcji == 0);
+
+        // Jest energia, ale za mało wody
+        RobotGasniczy bezWody = new RobotGasniczy("BezWody", 50, 9);
+        bezWody.WykonajAkcje();
+        Sprawdz("brak wody: robot nie zużył energii", bezWody.Energia == 50);
+        Sprawdz("brak wody: woda i licznik bez zmian", bezWody.ZapasWody == 9 && bezWody.LiczbaAkcji == 0);
+
+        // Energii i wody jest dokładnie tyle, ile kosztuje akcja
+        RobotGasniczy dokladny = new RobotGasniczy("Dokladny", 20, 10);
+        dokladny.WykonajAkcje();
+        Sprawdz("robot z dokładnie 20 energii i 10 l wody wykonał akcję",
+            dokladny.Energia == 0 && dokladny.ZapasWody == 0 && dokladny.LiczbaAkcji == 1);
+
+        RobotPoszukiwawczy dokladnySkaner = new RobotPoszukiwawczy("DokladnySkaner", 15, 50);
+        dokladnySkaner.WykonajAkcje();
+        Sprawdz("robot z dokładnie 15 energii wykonał skanowanie",
+            dokladnySkaner.Energia == 0 && dokladnySkaner.LiczbaAkcji == 1);
+
+        // Energia nie przekracza 100
+        Robot pelny = new Robot("Pelny", 90);
+        pelny.Doladuj(20);
+        Sprawdz("doładowanie 90 + 20 daje 100", pelny.Energia == 100);
+
+        // Błąd kompilacji - energię może zmienić tylko klasa Robot:
+        // pelny.Energia = 50;
     }
 
     private void UruchomSymulacje()
