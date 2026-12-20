@@ -1,3 +1,5 @@
+using System.Text.Json;
+
 public class Run
 {
     public void RunExample()
@@ -5,6 +7,7 @@ public class Run
         SprawdzWalidacje();
         SprawdzPrzypadkiBrzegowe();
         UruchomSymulacje();
+        SprawdzRaporty();
     }
 
     private void Sprawdz(string opis, bool warunek)
@@ -366,5 +369,24 @@ public class Run
         {
             robot.WyswietlStan();
         }
+    }
+
+    private void SprawdzRaporty()
+    {
+        Console.WriteLine();
+        Console.WriteLine("--- Raporty ---");
+
+        RaportRundy raport = new RaportRundy();
+        raport.NumerRundy = 1;
+        raport.UdaneAkcje = 3;
+        raport.NieudaneProby = 0;
+        raport.ZuzytaEnergia = 45;
+
+        JsonSerializerOptions opcje = new JsonSerializerOptions();
+        opcje.WriteIndented = true;
+        string json = JsonSerializer.Serialize(raport, opcje);
+        Console.WriteLine(json);
+        Sprawdz("raport w JSON zawiera numer rundy", json.Contains("\"NumerRundy\": 1"));
+        Sprawdz("raport w JSON zawiera zużytą energię", json.Contains("\"ZuzytaEnergia\": 45"));
     }
 }
