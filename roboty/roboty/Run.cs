@@ -241,13 +241,16 @@ public class Run
         zespol.Add(strazak);
         zespol.Add(szukacz);
 
+        CentrumSterowania centrum = new CentrumSterowania(zespol);
+
         Console.WriteLine("Stan początkowy:");
         WyswietlZespol(zespol);
 
         Console.WriteLine();
         Console.WriteLine("Runda 1:");
-        WykonajRunde(zespol);
+        RaportRundy raport1 = centrum.WykonajRunde(1);
         WyswietlZespol(zespol);
+        Sprawdz("raport rundy 1: udane 3, nieudane 0, energia 45", CzyRaportZgodny(raport1, 1, 3, 0, 45));
         Sprawdz("runda 1: Patrol ma energię 20 i 1 akcję", patrol.Energia == 20 && patrol.LiczbaAkcji == 1);
         Sprawdz("runda 1: Strazak ma energię 30, wodę 10 i 1 akcję",
             strazak.Energia == 30 && strazak.ZapasWody == 10 && strazak.LiczbaAkcji == 1);
@@ -255,8 +258,9 @@ public class Run
 
         Console.WriteLine();
         Console.WriteLine("Runda 2:");
-        WykonajRunde(zespol);
+        RaportRundy raport2 = centrum.WykonajRunde(2);
         WyswietlZespol(zespol);
+        Sprawdz("raport rundy 2: udane 3, nieudane 0, energia 45", CzyRaportZgodny(raport2, 2, 3, 0, 45));
         Sprawdz("runda 2: Patrol ma energię 10 i 2 akcje", patrol.Energia == 10 && patrol.LiczbaAkcji == 2);
         Sprawdz("runda 2: Strazak ma energię 10, wodę 0 i 2 akcje",
             strazak.Energia == 10 && strazak.ZapasWody == 0 && strazak.LiczbaAkcji == 2);
@@ -264,8 +268,9 @@ public class Run
 
         Console.WriteLine();
         Console.WriteLine("Runda 3:");
-        WykonajRunde(zespol);
+        RaportRundy raport3 = centrum.WykonajRunde(3);
         WyswietlZespol(zespol);
+        Sprawdz("raport rundy 3: udane 1, nieudane 2, energia 10", CzyRaportZgodny(raport3, 3, 1, 2, 10));
         Sprawdz("runda 3: Patrol ma energię 0 i 3 akcje", patrol.Energia == 0 && patrol.LiczbaAkcji == 3);
         Sprawdz("runda 3: Strazak bez zmian (brak wody)",
             strazak.Energia == 10 && strazak.ZapasWody == 0 && strazak.LiczbaAkcji == 2);
@@ -277,8 +282,9 @@ public class Run
 
         Console.WriteLine();
         Console.WriteLine("Runda 4:");
-        WykonajRunde(zespol);
+        RaportRundy raport4 = centrum.WykonajRunde(4);
         WyswietlZespol(zespol);
+        Sprawdz("raport rundy 4: udane 1, nieudane 3, energia 10", CzyRaportZgodny(raport4, 4, 1, 3, 10));
         Sprawdz("runda 4: Rezerwa ma energię 0 i 1 akcję", rezerwa.Energia == 0 && rezerwa.LiczbaAkcji == 1);
 
         // Stacja serwisowa uzupełnia wodę
@@ -355,12 +361,12 @@ public class Run
         // stacja.Add(new RobotPatrolowy("Patrol", 30));
     }
 
-    private void WykonajRunde(List<Robot> zespol)
+    private bool CzyRaportZgodny(RaportRundy raport, int numer, int udane, int nieudane, int energia)
     {
-        foreach (Robot robot in zespol)
-        {
-            robot.WykonajAkcje();
-        }
+        return raport.NumerRundy == numer
+            && raport.UdaneAkcje == udane
+            && raport.NieudaneProby == nieudane
+            && raport.ZuzytaEnergia == energia;
     }
 
     private void WyswietlZespol(List<Robot> zespol)
