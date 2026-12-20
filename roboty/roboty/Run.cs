@@ -401,5 +401,58 @@ public class Run
         Console.WriteLine(json);
         Sprawdz("raport w JSON zawiera numer rundy", json.Contains("\"NumerRundy\": 1"));
         Sprawdz("raport w JSON zawiera zużytą energię", json.Contains("\"ZuzytaEnergia\": 45"));
+
+        // Brak pliku oznacza pustą historię
+        File.Delete(PlikTestowy);
+        IMagazynRaportow magazyn = new MagazynRaportowJson(PlikTestowy);
+        Sprawdz("brak pliku daje pustą listę", magazyn.WczytajWszystkie().Count == 0);
+
+        magazyn.Zapisz(raport);
+        Sprawdz("pierwszy zapis tworzy plik", File.Exists(PlikTestowy));
+
+        bool wyjatek;
+
+        // Plik zawiera null zamiast listy
+        File.WriteAllText(PlikTestowy, "null");
+
+        wyjatek = false;
+        try
+        {
+            magazyn.WczytajWszystkie();
+        }
+        catch (JsonException)
+        {
+            wyjatek = true;
+        }
+        Sprawdz("null zamiast listy zgłasza JsonException", wyjatek);
+
+        // Uszkodzony plik - brakuje końcowego znaku ]
+        string uszkodzony = "[{\"NumerRundy\": 1}";
+        File.WriteAllText(PlikTestowy, uszkodzony);
+
+        wyjatek = false;
+        try
+        {
+            magazyn.WczytajWszystkie();
+        }
+        catch (JsonException)
+        {
+            wyjatek = true;
+        }
+        Sprawdz("odczyt uszkodzonego pliku zgłasza JsonException", wyjatek);
+
+        wyjatek = false;
+        try
+        {
+            magazyn.Zapisz(raport);
+        }
+        catch (JsonException)
+        {
+            wyjatek = true;
+        }
+        Sprawdz("zapis do uszkodzonej historii zgłasza JsonException", wyjatek);
+        Sprawdz("uszkodzony plik się nie zmienił", File.ReadAllText(PlikTestowy) == uszkodzony);
+
+        File.Delete(PlikTestowy);
     }
 }

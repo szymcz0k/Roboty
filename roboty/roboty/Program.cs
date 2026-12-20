@@ -17,8 +17,44 @@ zespol.Add(new RobotPoszukiwawczy("Szukacz", 40, 100));
 IMagazynRaportow magazyn = new MagazynRaportowJson(sciezka);
 CentrumSterowania centrum = new CentrumSterowania(zespol, magazyn);
 
-for (int numer = 1; numer <= 3; numer++)
+List<RaportRundy> historia = magazyn.WczytajWszystkie();
+
+int pierwszaRunda = 1;
+int liczbaRund = 3;
+
+if (historia.Count == 0)
 {
+    Console.WriteLine("Historia raportów jest pusta.");
+}
+else
+{
+    Console.WriteLine("Historia raportów:");
+    foreach (RaportRundy raport in historia)
+    {
+        WyswietlRaport(raport);
+
+        // Szukamy największego numeru i dodajemy 1
+        if (raport.NumerRundy >= pierwszaRunda)
+        {
+            pierwszaRunda = raport.NumerRundy + 1;
+        }
+    }
+
+    // Przy kolejnym uruchomieniu wykonujemy jedną rundę
+    liczbaRund = 1;
+}
+
+for (int i = 0; i < liczbaRund; i++)
+{
+    int numer = pierwszaRunda + i;
+    Console.WriteLine();
     Console.WriteLine($"Runda {numer}:");
-    centrum.WykonajRunde(numer);
+    RaportRundy nowyRaport = centrum.WykonajRunde(numer);
+    WyswietlRaport(nowyRaport);
+}
+
+void WyswietlRaport(RaportRundy raport)
+{
+    Console.WriteLine($"Raport {raport.NumerRundy}: udane akcje: {raport.UdaneAkcje}, " +
+        $"nieudane próby: {raport.NieudaneProby}, zużyta energia: {raport.ZuzytaEnergia}");
 }

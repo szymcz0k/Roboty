@@ -17,11 +17,19 @@ public class MagazynRaportowJson : IMagazynRaportow
         }
 
         string json = File.ReadAllText(sciezka);
-        return JsonSerializer.Deserialize<List<RaportRundy>>(json)!;
+        List<RaportRundy>? raporty = JsonSerializer.Deserialize<List<RaportRundy>>(json);
+
+        if (raporty == null)
+        {
+            throw new JsonException("Plik nie zawiera listy raportów.");
+        }
+
+        return raporty;
     }
 
     public void Zapisz(RaportRundy raport)
     {
+        // Jeśli odczyt się nie uda, wyjątek przerwie metodę przed zapisem
         List<RaportRundy> raporty = WczytajWszystkie();
         raporty.Add(raport);
 
