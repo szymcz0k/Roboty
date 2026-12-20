@@ -10,6 +10,7 @@ public class Run
         SprawdzPrzypadkiBrzegowe();
         UruchomSymulacje();
         SprawdzRaporty();
+        SprawdzHistorie();
     }
 
     private void Sprawdz(string opis, bool warunek)
@@ -454,5 +455,45 @@ public class Run
         Sprawdz("uszkodzony plik się nie zmienił", File.ReadAllText(PlikTestowy) == uszkodzony);
 
         File.Delete(PlikTestowy);
+    }
+
+    private void SprawdzHistorie()
+    {
+        Console.WriteLine();
+        Console.WriteLine("--- Historia raportów ---");
+
+        File.Delete(PlikTestowy);
+        IMagazynRaportow magazyn = new MagazynRaportowJson(PlikTestowy);
+
+        // Pierwsze uruchomienie: trzy rundy
+        CentrumSterowania pierwszeCentrum = new CentrumSterowania(UtworzZespol(), magazyn);
+        pierwszeCentrum.WykonajRunde(1);
+        pierwszeCentrum.WykonajRunde(2);
+        pierwszeCentrum.WykonajRunde(3);
+
+        List<RaportRundy> historia = magazyn.WczytajWszystkie();
+        Sprawdz("po trzech rundach plik ma 3 raporty", historia.Count == 3);
+        Sprawdz("zapisany raport 1: 3, 0, 45", CzyRaportZgodny(historia[0], 1, 3, 0, 45));
+        Sprawdz("zapisany raport 2: 3, 0, 45", CzyRaportZgodny(historia[1], 2, 3, 0, 45));
+        Sprawdz("zapisany raport 3: 1, 2, 10", CzyRaportZgodny(historia[2], 3, 1, 2, 10));
+
+        // Drugie uruchomienie: świeży zespół i jedna runda
+        CentrumSterowania drugieCentrum = new CentrumSterowania(UtworzZespol(), magazyn);
+        drugieCentrum.WykonajRunde(4);
+
+        historia = magazyn.WczytajWszystkie();
+        Sprawdz("po ponownym uruchomieniu plik ma 4 raporty", historia.Count == 4);
+        Sprawdz("zapisany raport 4: 3, 0, 45", CzyRaportZgodny(historia[3], 4, 3, 0, 45));
+
+        File.Delete(PlikTestowy);
+    }
+
+    private List<Robot> UtworzZespol()
+    {
+        List<Robot> zespol = new List<Robot>();
+        zespol.Add(new RobotPatrolowy("Patrol", 30));
+        zespol.Add(new RobotGasniczy("Strazak", 50, 20));
+        zespol.Add(new RobotPoszukiwawczy("Szukacz", 40, 100));
+        return zespol;
     }
 }
