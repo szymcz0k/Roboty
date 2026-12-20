@@ -119,6 +119,17 @@ public class Run
         }
         Sprawdz("zasięg skanera 0 jest odrzucany", wyjatek);
 
+        wyjatek = false;
+        try
+        {
+            new RobotTransportowy("Test", 50, 0);
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            wyjatek = true;
+        }
+        Sprawdz("ładowność 0 jest odrzucana", wyjatek);
+
         Console.WriteLine();
     }
 
@@ -202,12 +213,14 @@ public class Run
         Robot patrol = new Robot("Patrol", 30);
         RobotGasniczy strazak = new RobotGasniczy("Strazak", 50, 20);
         RobotPoszukiwawczy szukacz = new RobotPoszukiwawczy("Szukacz", 40, 100);
+        RobotTransportowy transporter = new RobotTransportowy("Transporter", 60, 200);
 
         Robot[] zespol =
         {
             patrol,
             strazak,
-            szukacz
+            szukacz,
+            transporter
         };
 
         Console.WriteLine("Stan początkowy:");
@@ -221,6 +234,8 @@ public class Run
         Sprawdz("runda 1: Strazak ma energię 30, wodę 10 i 1 akcję",
             strazak.Energia == 30 && strazak.ZapasWody == 10 && strazak.LiczbaAkcji == 1);
         Sprawdz("runda 1: Szukacz ma energię 25 i 1 akcję", szukacz.Energia == 25 && szukacz.LiczbaAkcji == 1);
+        Sprawdz("runda 1: Transporter ma energię 35 i 1 akcję",
+            transporter.Energia == 35 && transporter.LiczbaAkcji == 1);
 
         Console.WriteLine();
         Console.WriteLine("Runda 2:");
@@ -230,6 +245,8 @@ public class Run
         Sprawdz("runda 2: Strazak ma energię 10, wodę 0 i 2 akcje",
             strazak.Energia == 10 && strazak.ZapasWody == 0 && strazak.LiczbaAkcji == 2);
         Sprawdz("runda 2: Szukacz ma energię 10 i 2 akcje", szukacz.Energia == 10 && szukacz.LiczbaAkcji == 2);
+        Sprawdz("runda 2: Transporter ma energię 10 i 2 akcje",
+            transporter.Energia == 10 && transporter.LiczbaAkcji == 2);
 
         Console.WriteLine();
         Console.WriteLine("Runda 3:");
@@ -239,6 +256,8 @@ public class Run
         Sprawdz("runda 3: Strazak bez zmian (brak wody)",
             strazak.Energia == 10 && strazak.ZapasWody == 0 && strazak.LiczbaAkcji == 2);
         Sprawdz("runda 3: Szukacz bez zmian (brak energii)", szukacz.Energia == 10 && szukacz.LiczbaAkcji == 2);
+        Sprawdz("runda 3: Transporter bez zmian (brak energii)",
+            transporter.Energia == 10 && transporter.LiczbaAkcji == 2);
     }
 
     private void WykonajRunde(Robot[] zespol)
