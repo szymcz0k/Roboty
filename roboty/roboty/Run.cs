@@ -48,5 +48,13 @@ public class Run
         Sprawdz("gaszenie zużyło 20 energii", gasniczy.Energia == 30);
         Sprawdz("gaszenie zużyło 10 litrów wody", gasniczy.ZapasWody == 10);
         Sprawdz("gaszenie zwiększyło licznik akcji", gasniczy.LiczbaAkcji == 1);
+
+        // Skanowanie kosztuje 15 energii
+        RobotPoszukiwawczy poszukiwawczy = new RobotPoszukiwawczy("Poszukiwawczy", 20, 100);
+        poszukiwawczy.WykonajAkcje();
+        poszukiwawczy.WyswietlStan();
+        Sprawdz("skanowanie zużyło 15 energii", poszukiwawczy.Energia == 5 && poszukiwawczy.LiczbaAkcji == 1);
+        poszukiwawczy.WykonajAkcje();
+        Sprawdz("bez energii skanowanie nie zmienia stanu", poszukiwawczy.Energia == 5 && poszukiwawczy.LiczbaAkcji == 1);
     }
 }
