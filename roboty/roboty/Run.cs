@@ -2,6 +2,8 @@ using System.Text.Json;
 
 public class Run
 {
+    private const string PlikTestowy = "raporty_test.json";
+
     public void RunExample()
     {
         SprawdzWalidacje();
@@ -241,7 +243,10 @@ public class Run
         zespol.Add(strazak);
         zespol.Add(szukacz);
 
-        CentrumSterowania centrum = new CentrumSterowania(zespol);
+        // Raporty z symulacji trafiają do osobnego pliku testowego
+        File.Delete(PlikTestowy);
+        IMagazynRaportow magazyn = new MagazynRaportowJson(PlikTestowy);
+        CentrumSterowania centrum = new CentrumSterowania(zespol, magazyn);
 
         Console.WriteLine("Stan początkowy:");
         WyswietlZespol(zespol);
@@ -286,6 +291,8 @@ public class Run
         WyswietlZespol(zespol);
         Sprawdz("raport rundy 4: udane 1, nieudane 3, energia 10", CzyRaportZgodny(raport4, 4, 1, 3, 10));
         Sprawdz("runda 4: Rezerwa ma energię 0 i 1 akcję", rezerwa.Energia == 0 && rezerwa.LiczbaAkcji == 1);
+        Sprawdz("centrum zapisało 4 raporty w magazynie", magazyn.WczytajWszystkie().Count == 4);
+        File.Delete(PlikTestowy);
 
         // Stacja serwisowa uzupełnia wodę
         ZbiornikWody zbiornik = new ZbiornikWody(20);

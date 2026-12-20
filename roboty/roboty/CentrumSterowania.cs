@@ -1,10 +1,12 @@
 public class CentrumSterowania
 {
     private List<Robot> zespol;
+    private IMagazynRaportow magazyn;
 
-    public CentrumSterowania(List<Robot> zespol)
+    public CentrumSterowania(List<Robot> zespol, IMagazynRaportow magazyn)
     {
         this.zespol = zespol;
+        this.magazyn = magazyn;
     }
 
     public RaportRundy WykonajRunde(int numerRundy)
@@ -37,6 +39,8 @@ public class CentrumSterowania
         raport.UdaneAkcje = udaneAkcje;
         raport.NieudaneProby = nieudaneProby;
         raport.ZuzytaEnergia = zuzytaEnergia;
+
+        magazyn.Zapisz(raport);
 
         return raport;
     }
