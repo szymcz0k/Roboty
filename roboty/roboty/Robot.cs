@@ -41,6 +41,37 @@ public class Robot
         }
     }
 
+    protected bool SprobujWykonacAkcje(int koszt)
+    {
+        if (koszt <= 0)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(koszt),
+                "Koszt musi być większy od zera.");
+        }
+
+        if (Energia >= koszt)
+        {
+            Energia = Energia - koszt;
+            LiczbaAkcji++;
+            return true;
+        }
+
+        return false;
+    }
+
+    public virtual void WykonajAkcje()
+    {
+        if (SprobujWykonacAkcje(10))
+        {
+            Console.WriteLine($"{Nazwa}: wykonuję kontrolę terenu.");
+        }
+        else
+        {
+            Console.WriteLine($"{Nazwa}: brak energii na kontrolę terenu.");
+        }
+    }
+
     public virtual void WyswietlStan()
     {
         Console.WriteLine($"Robot: {Nazwa}, energia: {Energia}, akcje: {LiczbaAkcji}");
